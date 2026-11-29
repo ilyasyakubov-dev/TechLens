@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог-TechLens</title>
+  <meta name="description" content="Каталог смартфонов, ноутбуков и наушников с удобным сравнением характеристик.">
+  <!-- Ранняя установка темы, чтобы не было вспышки при загрузке -->
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('catalog:theme'));
+        var dark = s === 'dark' || (s !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Живой фон: день и ночь (ночь открывается шторкой до уровня шара) -->
+  <div id="bg-day" class="bg-layer" aria-hidden="true"></div>
+  <div id="bg-night" class="bg-layer" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#catalog-main" data-i18n="skip">Перейти к каталогу</a>
+
+  <!-- ================= 1. ПЛАВАЮЩАЯ ШАПКА ================= -->
+  <header id="site-header" class="site-header">
+    <div class="header-inner">
+
+      <a id="logo" class="logo" href="#catalog" data-i18n-aria="logoAria" aria-label="Каталог-TechLens — на главную">
+        <!-- Вставить SVG-логотип или изображение: <img src="img/logo.svg" alt=""> -->
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span class="logo-text" data-i18n="logoText">TechLens</span>
+      </a>
+
+      <div id="search-box" class="search-box" role="search">
+        <label for="search-input" class="visually-hidden" data-i18n="searchLabel">Поиск по названию</label>
+        <input id="search-input" class="search-input" type="search"
+               data-i18n-placeholder="searchPh"
+               placeholder="Найти устройство по названию" autocomplete="off"
+               aria-controls="search-suggestions" aria-expanded="false">
+        <ul id="search-suggestions" class="search-suggestions" role="listbox" hidden></ul>
+      </div>
+
+      <nav id="main-nav" class="main-nav" data-i18n-aria="navAria" aria-label="Основная навигация">
+        <button type="button" class="nav-tab is-active" data-tab="catalog" id="tab-catalog"
+                role="tab" aria-selected="true" aria-controls="view-catalog">
+          <span data-i18n="tabCatalog">Каталог</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="compare" id="tab-compare"
+                role="tab" aria-selected="false" aria-controls="view-compare">
+          <span data-i18n="tabCompare">Сравнение</span>
+          <span id="compare-counter" class="counter" data-i18n-aria="compareCounterAria" aria-label="Выбрано для сравнения">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="favorites" id="tab-favorites"
+                role="tab" aria-selected="false" aria-controls="view-favorites">
+          <span data-i18n="tabFavorites">Избранное</span>
+          <span id="favorites-counter" class="counter" data-i18n-aria="favCounterAria" aria-label="Товаров в избранном">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="saved" id="tab-saved"
+                role="tab" aria-selected="false" aria-controls="view-saved">
+          <span data-i18n="tabSaved">Сохранённые подборки</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <div id="lang-switch" class="lang-switch" role="group" data-i18n-aria="langAria" aria-label="Язык интерфейса">
+          <button type="button" class="lang-btn is-active" data-lang="ru" aria-pressed="true" lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="uz" aria-pressed="false" lang="uz">UZ</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" lang="en">EN</button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="catalog-main" class="site-main">
+
+    <!-- ================= ВКЛАДКА: КАТАЛОГ ================= -->
+    <section id="view-catalog" class="view is-active" role="tabpanel" aria-labelledby="tab-catalog">
+
+      <!-- ===== 2. ПАНЕЛЬ ФИЛЬТРОВ ===== -->
+      <div id="filters-panel" class="filters-panel">
+        <div id="category-filters" class="category-filters" role="group" data-i18n-aria="catsAria" aria-label="Категории">
+          <button type="button" class="chip is-active" data-category="all" data-i18n="all">Все</button>
+          <button type="button" class="chip" data-category="smartphones" data-i18n="smartphones">Смартфоны</button>
+          <button type="button" class="chip" data-category="laptops" data-i18n="laptops">Ноутбуки</button>
+          <button type="button" class="chip" data-category="headphones" data-i18n="headphones">Наушники</button>
+        </div>
+
+        <div class="sort-box">
+          <label for="sort-select" class="sort-label" data-i18n="sortLabel">Сортировка</label>
+          <select id="sort-select" class="sort-select">
+            <option value="popular" selected data-i18n="sortPopular">По популярности</option>
+            <option value="price-asc" data-i18n="sortAsc">Дешевле</option>
+            <option value="price-desc" data-i18n="sortDesc">Дороже</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="catalog-meta">
+        <h1 class="page-title" data-i18n="pageTitle">Каталог техники</h1>
+        <p id="results-count" class="results-count" aria-live="polite"></p>
+      </div>
+
+      <!-- ===== 3. СЕТКА КАРТОЧЕК ===== -->
+      <div id="catalog-grid" class="catalog-grid" aria-live="polite">
+        <!--
+          Карточки генерируются в script.js. Шаблон одной карточки:
+        -->
+        <template id="product-card-template">
+          <article class="product-card" data-id="">
+            <div class="card-media">
+              <!-- Вставить изображение товара: <img class="card-image" src="" alt="" loading="lazy"> -->
+              <button type="button" class="update-badge" hidden aria-haspopup="dialog">
+                Вышло обновление!
+              </button>
+              <button type="button" class="icon-btn fav-btn" aria-pressed="false"
+                      aria-label="Добавить в избранное">♡</button>
+            </div>
+            <div class="card-body">
+              <p class="card-category"></p>
+              <h2 class="card-title"></h2>
+              <ul class="card-specs"></ul>
+              <p class="card-price"></p>
+            </div>
+            <div class="card-footer">
+              <label class="compare-check">
+                <input type="checkbox" class="compare-input">
+                <span>К сравнению</span>
+              </label>
+            </div>
+          </article>
+        </template>
+      </div>
+
+      <div id="catalog-empty" class="empty-state" hidden>
+        <p class="empty-title" data-i18n="emptyTitle">Ничего не найдено</p>
+        <p class="empty-text" data-i18n="emptyText">Измените запрос или выберите другую категорию.</p>
+        <button type="button" id="reset-filters-btn" class="btn btn-outline" data-i18n="resetFilters">Сбросить фильтры</button>
+      </div>
+    </section>
+
+    <!-- ================= 4. ВКЛАДКА: СРАВНЕНИЕ ================= -->
+    <section id="view-compare" class="view" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <div class="view-head">
+        <h2 class="page-title" data-i18n="compareTitle">Сравнение устройств</h2>
+        <p class="view-hint" data-i18n="compareHint">Выберите от 2 до 3 устройств в каталоге.</p>
+        <button type="button" id="compare-clear-btn" class="btn btn-ghost" data-i18n="clearSel">Очистить выбор</button>
+      </div>
+
+      <div id="compare-empty" class="empty-state">
+        <p class="empty-title" data-i18n="compareEmptyTitle">Пока нечего сравнивать</p>
+        <p class="empty-text" data-i18n="compareEmptyText">Отметьте «К сравнению» минимум у двух устройств.</p>
+        <button type="button" id="go-catalog-btn" class="btn btn-primary" data-i18n="goCatalog">Перейти в каталог</button>
+      </div>
+
+      <div id="compare-wrapper" class="compare-wrapper" hidden>
+        <div class="table-scroll">
+          <table id="compare-table" class="compare-table">
+            <caption class="visually-hidden" data-i18n="tableCaption">Сравнение характеристик выбранных устройств</caption>
+            <thead id="compare-thead">
+              <!-- Заголовки столбцов с названиями устройств (script.js).
+                   Вставить миниатюры: <img src="" alt=""> -->
+            </thead>
+            <tbody id="compare-tbody">
+              <!-- Строки характеристик (script.js) -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="compare-save-form" class="compare-save-form">
+          <label for="compare-name-input" class="field-label" data-i18n="saveLabel">Название подборки</label>
+          <div class="save-row">
+            <input id="compare-name-input" class="text-input" type="text" maxlength="60"
+                   data-i18n-placeholder="saveNamePh"
+                   placeholder="Например, «Флагманы осени»">
+            <button type="button" id="save-compare-btn" class="btn btn-primary" data-i18n="saveBtn">Сохранить сравнение</button>
+          </div>
+          <p id="compare-save-msg" class="form-msg" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5a. ВКЛАДКА: ИЗБРАННОЕ ================= -->
+    <section id="view-favorites" class="view" role="tabpanel" aria-labelledby="tab-favorites" hidden>
+      <div class="view-head">
+        <h2 class="page-title" data-i18n="favTitle">Избранное</h2>
+      </div>
+      <div id="favorites-list" class="catalog-grid favorites-list"></div>
+      <div id="favorites-empty" class="empty-state">
+        <p class="empty-title" data-i18n="favEmptyTitle">В избранном пусто</p>
+        <p class="empty-text" data-i18n="favEmptyText">Нажмите на сердечко на карточке, чтобы сохранить устройство.</p>
+      </div>
+    </section>
+
+    <!-- ================= 5b. ВКЛАДКА: СОХРАНЁННЫЕ ПОДБОРКИ ================= -->
+    <section id="view-saved" class="view" role="tabpanel" aria-labelledby="tab-saved" hidden>
+      <div class="view-head">
+        <h2 class="page-title" data-i18n="savedTitle">Сохранённые подборки</h2>
+      </div>
+      <ul id="saved-list" class="saved-list"></ul>
+      <div id="saved-empty" class="empty-state">
+        <p class="empty-title" data-i18n="savedEmptyTitle">Подборок пока нет</p>
+        <p class="empty-text" data-i18n="savedEmptyText">Сравните устройства и сохраните результат под своим названием.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="site-footer" class="site-footer">
+    <p data-i18n="footer">© Каталог-сравнитель техники. Демонстрационный проект.</p>
+  </footer>
+
+  <!-- ================= 6. МОДАЛЬНОЕ ОКНО: ДЕТАЛИ ОБНОВЛЕНИЯ ================= -->
+  <div id="update-modal" class="modal" role="dialog" aria-modal="true"
+       aria-labelledby="update-modal-title" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close icon-btn" data-close-modal data-i18n-aria="close" aria-label="Закрыть">×</button>
+      <header class="modal-head">
+        <!-- Вставить изображение устройства: <img id="update-modal-image" src="" alt=""> -->
+        <h2 id="update-modal-title" class="modal-title">Что обновилось</h2>
+        <p id="update-modal-subtitle" class="modal-subtitle"></p>
+      </header>
+      <div class="modal-body">
+        <p id="update-modal-date" class="update-date"></p>
+        <ul id="update-modal-changes" class="update-changes"></ul>
+        <div id="update-modal-diff" class="update-diff"></div>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" id="update-modal-ok" class="btn btn-primary" data-close-modal data-i18n="modalOk">Понятно</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Контейнер для всплывающих уведомлений -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+  <!-- ================= ВИДЖЕТ-РОГАТКА: СОЛНЦЕ / ЛУНА ================= -->
+  <div id="sky-slingshot" class="sky-slingshot" role="switch" aria-checked="false" tabindex="0"
+       aria-label="Сменить тему: Солнце и Луна">
+    <div class="sky-track" aria-hidden="true"></div>
+    <div id="tension-bar" class="tension-bar" aria-hidden="true"></div>
+    <div id="sky-orb" class="sky-orb" aria-hidden="true">
+      <span class="orb-sun"></span>
+      <span class="orb-moon"></span>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
