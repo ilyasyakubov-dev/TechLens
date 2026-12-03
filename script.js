@@ -1089,8 +1089,26 @@
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   };
 
+  const productImages = {
+    'iphone-15-pro': 'img/iphone15promax.png',
+    'galaxy-s24-ultra': 'img/s24ultra.png',
+    'pixel-8-pro': 'img/google pixel.png',
+    'poco-x8-pro-max': 'img/poco x8 pro max.png',
+    'poco-f8-pro': 'img/poco f8 pro.png',
+    'galaxy-s26-ultra': 'img/s26ultra.png',
+    'xiaomi-15-pro': 'img/Xiaomi 15 Pro.png',
+    'iphone-16-pro-max': 'img/iphone 16 pro max.png',
+    'oneplus-13': 'img/OnePlus 13.png',
+    'rog-zephyrus-g14': 'img/asusrogzephyrus.png',
+    'legion-pro-7i': 'img/lenovo legion.png',
+    'blade-14-2024': 'img/Razer Blade 14 (2024).png',
+    'sony-wh-1000xm5': 'img/Sony WH-1000XM5.png',
+    'airpods-max': 'img/airpods max.png',
+    'bose-qc-ultra': 'img/Bose QuietComfort Ultra Headphones.png'
+  };
+
   products.forEach((p) => {
-    p.image = makeImage(p.category, p.palette);
+    p.image = productImages[p.id] || makeImage(p.category, p.palette);
   });
 
   try { localStorage.removeItem(KEYS.updates); } catch {}
@@ -1395,6 +1413,7 @@
   const buildCard = (p) => {
     const card = el.template.content.firstElementChild.cloneNode(true);
     card.dataset.id = p.id;
+    card.dataset.category = p.category;
     const media = $('.card-media', card);
     const img = document.createElement('img');
     img.className = 'card-image';

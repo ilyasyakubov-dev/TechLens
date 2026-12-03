@@ -788,6 +788,16 @@ a {
   transform: scale(1.07) rotate(-1.5deg);
 }
 
+.product-card[data-category="headphones"] .card-image,
+.product-card[data-category="headphones"] .card-media img {
+  transform: translateY(-16px);
+}
+
+.product-card[data-category="headphones"]:hover .card-image,
+.product-card[data-category="headphones"]:hover .card-media img {
+  transform: translateY(-16px) scale(1.07) rotate(-1.5deg);
+}
+
 .card-body {
   display: flex;
   flex-direction: column;
@@ -1787,6 +1797,12 @@ body.modal-open {
   .product-card:hover .card-image,
   .product-card:hover .card-media img {
     transform: none;
+  }
+  .product-card[data-category="headphones"] .card-image,
+  .product-card[data-category="headphones"] .card-media img,
+  .product-card[data-category="headphones"]:hover .card-image,
+  .product-card[data-category="headphones"]:hover .card-media img {
+    transform: translateY(-16px);
   }
 }
 
